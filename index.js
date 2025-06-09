@@ -1,7 +1,7 @@
 const express = require('express');
 const app = express();
 const cors = require('cors');
-require('dotenv').config()
+require('dotenv').config();
 const { MongoClient, ServerApiVersion } = require('mongodb');
 const port = process.env.PORT || 5000;
 
@@ -26,29 +26,29 @@ async function run() {
     // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
 
-    
+
     //USER-COLLECTION
-    const userCollection = client.db('lostAndTrace').collection('users');
+    const usersCollection = client.db('lostAndTrace').collection('users');
 
 
 
     //USERS-API
     app.get('/users', async (req, res) => {
-      const result = await userCollection.find().toArray();
+      const result = await usersCollection.find().toArray();
       res.send(result);
     })
 
-    //CREATE USER-API MONGODB
+    //CREATE USER-IN MONGODB
     app.post('/users', async (req, res) => {
       const user = req.body;
 
       //CHECK IF USER ALREADY EXISTS
-      const existingUser = await userCollection.findOne({ email: user.email });
+      const existingUser = await usersCollection.findOne({ email: user.email });
       if (existingUser) {
         return res.status(409).send({ message: 'User already exists' });
       }
 
-      const result = await userCollection.insertOne(user);
+      const result = await usersCollection.insertOne(user);
       res.send(result);
     })
 
