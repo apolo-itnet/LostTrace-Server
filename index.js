@@ -2,7 +2,7 @@ const express = require('express');
 const app = express();
 const cors = require('cors');
 require('dotenv').config();
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 const port = process.env.PORT || 5000;
 
 //Middleware
@@ -29,6 +29,7 @@ async function run() {
 
     //USER-COLLECTION
     const usersCollection = client.db('lostAndTrace').collection('users');
+    const postsCollection = client.db('lostAndTrace').collection('posts');
 
 
 
@@ -36,6 +37,17 @@ async function run() {
     app.get('/users', async (req, res) => {
       const result = await usersCollection.find().toArray();
       res.send(result);
+    })
+
+    //GET USER INDIVIDUALLY
+    app.get('/users/:email', async (req, res) => {
+      const email = req.params.email;
+      const user = await usersCollection.findOne({ email: email });
+      if (user) {
+        res.send(user);
+      } else {
+        res.status(404).send({ message: 'User not found' });
+      }
     })
 
     //CREATE USER-IN MONGODB
@@ -51,6 +63,43 @@ async function run() {
       const result = await usersCollection.insertOne(user);
       res.send(result);
     })
+
+    //=============================================
+
+    //POSTS-API
+    app.post('/posts', async (req, res) => {
+      const newPosts = req.body;
+      const result = await postsCollection.insertOne(newPosts);
+      res.send(result);
+    })
+
+    //GET POST INDIVIDUALLY
+    // app.get('/posts/:id', async (req, res) => {
+    //   const id = req.params.id;
+    //   const post = await postsCollection.findOne({ _id: new ObjectId(id) });
+    //   if (post) {
+    //     res.send(post);
+    //   } else {
+    //     res.status(404).send({ message: 'Post not found' });
+    //   }
+    // })
+
+    //GET POST BY EMAIL
+    app.get('/posts/:email', async (req, res) => {
+      const email = req.params.email;
+      const post = await postsCollection.find({ email: email }).toArray();
+      if (post) {
+        res.send(post);
+      } else {
+        res.status(404).send({ message: 'Post not found' });
+      }
+    })
+
+
+
+
+
+
 
 
     // Send a ping to confirm a successful connection
