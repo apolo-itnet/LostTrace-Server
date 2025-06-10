@@ -67,11 +67,20 @@ async function run() {
     //=============================================
 
     //POSTS-API
+
+    //CREATE POST
     app.post('/posts', async (req, res) => {
       const newPosts = req.body;
       const result = await postsCollection.insertOne(newPosts);
       res.send(result);
     })
+
+    //GET ALL POSTS
+    app.get('/posts', async (req, res) => {
+      const result = await postsCollection.find().toArray();
+      res.send(result);
+    })
+
 
     //GET POST INDIVIDUALLY
     // app.get('/posts/:id', async (req, res) => {
