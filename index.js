@@ -77,26 +77,20 @@ async function run() {
 
     //GET ALL POSTS
     app.get('/posts', async (req, res) => {
-      const result = await postsCollection.find().toArray();
+      const result = await postsCollection.find().sort({ date: -1 }).toArray();
       res.send(result);
     })
 
+    //GET SHOW THE 6 CARD IN LATEST DATE SORTING ORDER DESCENDING
+    app.get('/posts/latest', async (req, res) => {
+      const result = await postsCollection.find().sort({ date: -1 }).limit(6).toArray();
+      res.send(result);
+    })
 
-    //GET POST INDIVIDUALLY
-    // app.get('/posts/:id', async (req, res) => {
-    //   const id = req.params.id;
-    //   const post = await postsCollection.findOne({ _id: new ObjectId(id) });
-    //   if (post) {
-    //     res.send(post);
-    //   } else {
-    //     res.status(404).send({ message: 'Post not found' });
-    //   }
-    // })
-
-    //GET POST BY EMAIL
-    app.get('/posts/:email', async (req, res) => {
-      const email = req.params.email;
-      const post = await postsCollection.find({ email: email }).toArray();
+    //GET POST BY ID
+    app.get('/posts/:id', async (req, res) => {
+      const id = req.params.id;
+      const post = await postsCollection.findOne({ _id: new ObjectId(id) });
       if (post) {
         res.send(post);
       } else {
