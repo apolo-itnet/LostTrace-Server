@@ -50,6 +50,21 @@ async function run() {
       }
     })
 
+    //GET SINGLE USER BY EMAIL
+    app.get('/users', async (req, res) => {
+      const email = req.query.email;
+      if (!email) {
+        return res.status(400).send({ error: "Email query is required" });
+      }
+
+      const user = await usersCollection.findOne({ email });
+      if (user) {
+        res.send(user);
+      } else {
+        res.status(404).send({ message: 'User not found' });
+      }
+    });
+
     //CREATE USER-IN MONGODB
     app.post('/users', async (req, res) => {
       const user = req.body;
