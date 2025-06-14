@@ -39,7 +39,9 @@ async function run() {
 
 
 
-    //USERS-API
+    //USERS-API//================================
+
+    //GET ALL USERS
     app.get('/users', async (req, res) => {
       const result = await usersCollection.find().toArray();
       res.send(result);
@@ -85,9 +87,9 @@ async function run() {
       res.send(result);
     })
 
-    //=============================================
 
-    //POSTS-API
+
+    //POSTS-API//================================
 
     //CREATE POST
     app.post('/posts', async (req, res) => {
@@ -96,13 +98,13 @@ async function run() {
       res.send(result);
     })
 
-    //GET ALL POSTS
+    //GET ALL POSTS & SORT BY DATE
     app.get('/posts', async (req, res) => {
       const result = await postsCollection.find().sort({ date: -1 }).toArray();
       res.send(result);
     })
 
-    //GET SHOW THE 6 CARD IN LATEST DATE SORTING ORDER DESCENDING
+    //GET SHOW THE HOME SECTION IN  THE 6 POST CARD IN LATEST DATE SORTING ORDER DESCENDING
     app.get('/posts/latest', async (req, res) => {
       const result = await postsCollection.find().sort({ date: -1 }).limit(6).toArray();
       res.send(result);
@@ -119,10 +121,28 @@ async function run() {
       }
     })
 
+    // GET USER POST DATA BY EMAIL AND AGGREGATE DATA
+    app.get('/posts', async (req, res) => {
+      const email = req.query.email;
+      const query = { candidate: email };
+      const userPosts = await postsCollection.find(query).toArray();
 
-    //=============================================
+      const recoveredCount = userPosts.filter(post => post.status?.toLowerCase() === "recovered").length;
 
-    //RECOVERY-API
+      res.send({
+        posts: userPosts,
+        totalPosts: userPosts.length,
+        recoveredCount,
+      });
+    });
+
+
+
+
+
+    //RECOVERY-API//================================
+
+    //RECOVERY POST-API
     app.post("/recovery-post", async (req, res) => {
 
       try {
@@ -130,11 +150,10 @@ async function run() {
 
         const result = await recoveryCollection.insertOne(recoveryPost);
 
-
         //UPDATE POST STATUS TO RECOVERED
         const updateResult = await postsCollection.updateOne(
           { _id: new ObjectId(recoveryPost.postId) },
-          { $set: { status: "Recovered" } }
+          { $set: { status: "recovered" } }
         );
 
         res.send({ success: true, message: "Post recovered successfully!", result });
