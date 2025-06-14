@@ -29,7 +29,13 @@ async function run() {
 
     //USER-COLLECTION
     const usersCollection = client.db('lostAndTrace').collection('users');
+
+    //POSTS-COLLECTION
     const postsCollection = client.db('lostAndTrace').collection('posts');
+
+    //RECOVERY-COLLECTION
+    const recoveryCollection = client.db('lostAndTrace').collection('recovery');
+
 
 
 
@@ -114,6 +120,35 @@ async function run() {
     })
 
 
+    //=============================================
+
+    //RECOVERY-API
+    app.post("/recovery-post", async (req, res) => {
+
+      try {
+        const recoveryPost = req.body;
+
+        const result = await recoveryCollection.insertOne(recoveryPost);
+
+
+        //UPDATE POST STATUS TO RECOVERED
+        const updateResult = await postsCollection.updateOne(
+          { _id: new ObjectId(recoveryPost.postId) },
+          { $set: { status: "Recovered" } }
+        );
+
+        res.send({ success: true, message: "Post recovered successfully!", result });
+      } catch (error) {
+        console.log(error);
+        res.status(500).send({ success: false, error: error.message });
+      }
+    });
+
+    //GET RECOVERY POST API
+    app.get('/recovery-post', async (req, res) => {
+      const result = await recoveryCollection.find().toArray();
+      res.send(result);
+    })
 
 
 
