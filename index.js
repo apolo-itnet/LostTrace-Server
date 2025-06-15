@@ -98,11 +98,25 @@ async function run() {
       res.send(result);
     })
 
-    //GET ALL POSTS & SORT BY DATE
+    //GET ALL POSTS & GET EMAIL & GET SORT BY DATE
     app.get('/posts', async (req, res) => {
       const result = await postsCollection.find().sort({ date: -1 }).toArray();
+
+      const email = req.query.email;
+      if (email) {
+        const userPosts = await postsCollection.find({ email: email }).toArray();
+        res.send(userPosts);
+      }
+
+      const status = req.query.status;
+      if (status) {
+        const statusPosts = await postsCollection.find({ status: status }).toArray();
+        res.send(statusPosts);
+      }
+
       res.send(result);
     })
+   
 
     //GET SHOW THE HOME SECTION IN  THE 6 POST CARD IN LATEST DATE SORTING ORDER DESCENDING
     app.get('/posts/latest', async (req, res) => {
@@ -121,23 +135,7 @@ async function run() {
       }
     })
 
-    // GET USER POST DATA BY EMAIL AND AGGREGATE DATA
-    app.get('/posts', async (req, res) => {
-      const email = req.query.email;
-      const query = { candidate: email };
-      const userPosts = await postsCollection.find(query).toArray();
-
-      const recoveredCount = userPosts.filter(post => post.status?.toLowerCase() === "recovered").length;
-
-      res.send({
-        posts: userPosts,
-        totalPosts: userPosts.length,
-        recoveredCount,
-      });
-    });
-
-
-
+   
 
 
     //RECOVERY-API//================================
