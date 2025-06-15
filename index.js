@@ -116,7 +116,7 @@ async function run() {
 
       res.send(result);
     })
-   
+
 
     //GET SHOW THE HOME SECTION IN  THE 6 POST CARD IN LATEST DATE SORTING ORDER DESCENDING
     app.get('/posts/latest', async (req, res) => {
@@ -135,7 +135,19 @@ async function run() {
       }
     })
 
-   
+
+    //UPDATE POST STATUS
+    app.put('/posts/:id', async (req, res) => {
+      const id = req.params.id;
+      const updatePost = req.body;
+      const result = await postsCollection.updateOne(
+        { _id: new ObjectId(id) }, 
+        { $set: updatePost }
+      );
+      res.send(result);
+    });
+
+
 
 
     //RECOVERY-API//================================
@@ -191,3 +203,4 @@ app.get('/', (req, res) => {
 app.listen(port, () => {
   console.log(`Lost & Trace API Server listening on port ${port}`)
 })
+
