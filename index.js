@@ -100,27 +100,44 @@ async function run() {
 
     //GET ALL POSTS & GET EMAIL & GET SORT BY DATE
     app.get('/posts', async (req, res) => {
-      const result = await postsCollection.find().sort({ date: -1 }).toArray();
+      const { email, status } = req.query;
 
-      const email = req.query.email;
+      const filter = {};
+
       if (email) {
-        const userPosts = await postsCollection.find({ email: email }).toArray();
-        res.send(userPosts);
+        filter.email = email;
       }
 
-      const status = req.query.status;
-      if (status) {
-        const statusPosts = await postsCollection.find({ status: status }).toArray();
-        res.send(statusPosts);
+      if (status === "recovered") {
+        filter.status = "recovered";
       }
 
-      res.send(result);
-    })
+      // 👇 Handle active tab: status should NOT be 'recovered' or undefined
+      if (status === "active") {
+        filter.$or = [
+          { status: { $exists: false } }, // status field missing
+          { status: { $ne: "recovered" } } // status not recovered
+        ];
+      }
+
+      try {
+        const result = await postsCollection
+          .find(filter)
+          .sort({ creationTime: -1 }) // Or use 'date' if that's your field
+          .toArray();
+
+        res.send(result);
+      } catch (error) {
+        console.error("Error fetching posts:", error);
+        res.status(500).send({ error: "Failed to fetch posts" });
+      }
+    });
+
 
 
     //GET SHOW THE HOME SECTION IN  THE 6 POST CARD IN LATEST DATE SORTING ORDER DESCENDING
     app.get('/posts/latest', async (req, res) => {
-      const result = await postsCollection.find().sort({ date: -1 }).limit(6).toArray();
+      const result = await postsCollection.find().sort({ creationTime: -1 }).limit(6).toArray();
       res.send(result);
     })
 
@@ -141,7 +158,7 @@ async function run() {
       const id = req.params.id;
       const updatePost = req.body;
       const result = await postsCollection.updateOne(
-        { _id: new ObjectId(id) }, 
+        { _id: new ObjectId(id) },
         { $set: updatePost }
       );
       res.send(result);
