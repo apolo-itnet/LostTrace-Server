@@ -35,6 +35,9 @@ async function run() {
 
     //RECOVERY-COLLECTION
     const recoveryCollection = client.db('lostAndTrace').collection('recovery');
+    
+    //FEEDBACK-COLLECTION
+    const feedbackCollection = client.db('lostAndTrace').collection('feedback');
 
 
 
@@ -197,6 +200,26 @@ async function run() {
     })
 
 
+    
+    //FEEDBACK-API//================================
+
+    //FEEDBACK POST-API
+    app.post("/feedback", async (req, res) => {
+      try {
+        const feedback = req.body;
+        const result = await feedbackCollection.insertOne(feedback);
+        res.send(result);
+      } catch (error) {
+        console.error(error);
+        res.status(500).send({ message: "Failed to save feedback" });
+      }
+    });
+
+    //GET FEEDBACK POST API
+    app.get('/feedback', async (req, res) => {
+      const result = await feedbackCollection.find().toArray();
+      res.send(result);
+    })
 
 
 
