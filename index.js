@@ -167,6 +167,26 @@ async function run() {
       res.send(result);
     });
 
+   
+
+    //PATCH POST
+    app.patch('/posts/:id', async (req, res) => {
+      const id = req.params.id;
+      const updatePost = req.body;
+      const result = await postsCollection.updateOne(
+        { _id: new ObjectId(id) },
+        { $set: updatePost }
+      );
+      res.send(result);
+    });
+
+     //DELETE POST
+    app.delete('/posts/:id', async (req, res) => {
+      const id = req.params.id;
+      const result = await postsCollection.deleteOne({ _id: new ObjectId(id) });
+      res.send(result);
+    });
+
 
 
 
