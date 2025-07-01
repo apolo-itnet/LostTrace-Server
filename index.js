@@ -24,7 +24,7 @@ const client = new MongoClient(uri, {
 async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
-    await client.connect();
+    // await client.connect();
 
 
     //USER-COLLECTION
@@ -140,7 +140,7 @@ async function run() {
 
     //GET SHOW THE HOME SECTION IN  THE 6 POST CARD IN LATEST DATE SORTING ORDER DESCENDING
     app.get('/posts/latest', async (req, res) => {
-      const result = await postsCollection.find().sort({ creationTime: -1 }).limit(6).toArray();
+      const result = await postsCollection.find().sort({ creationTime: -1 }).limit(8).toArray();
       res.send(result);
     })
 

@@ -1,3 +1,4 @@
 node_modules
 .env
 lost-trace-firebase-sdk.json
+.vercel
